@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>UESPI CAMPO MAIOR — Sistema</title>
+
+<style>
+body{margin:0;font-family:Arial,sans-serif;background:#e6eeff;color:#1a1a1a;}
+header{background:#002b5c;color:white;padding:15px;font-size:22px;font-weight:bold;text-align:center;}
+.container{background:white;max-width:520px;margin:20px auto;padding:20px;border-radius:18px;box-shadow:0 4px 20px rgba(0,0,0,0.15);}
+h2,h3,h4{color:#002b5c;text-align:center;}
+input,textarea,select{width:92%;padding:12px;margin:10px 0;border-radius:10px;border:1px solid #bfc7d6;font-size:16px;}
+button{width:100%;background:#003b80;color:white;padding:13px;border:none;border-radius:12px;margin:10px 0;font-size:18px;cursor:pointer;}
+button:hover{background:#004c9c;}
+.hidden{display:none;}
+
+.btnTelaMateria{
+    background:#003b80;padding:14px;border-radius:12px;font-size:18px;margin:6px 0;
+}
+
+.post{
+    background:#eaf0ff;padding:12px;border-radius:10px;margin-bottom:12px;overflow:auto;max-height:200px;
+}
+
+.deleteBtn{
+    background:#b30000;color:white;padding:5px 10px;border:none;border-radius:8px;margin-left:10px;cursor:pointer;
+}
+
+.slidePreviewArea{
+    width:100%;background:#bfc7d6;padding:20px;display:flex;justify-content:center;align-items:center;border-radius:16px;
+}
+.slidePreviewFrame{
+    width:100%;max-width:440px;aspect-ratio:16/9;background:white;border-radius:10px;overflow:auto;position:relative;padding:10px;text-align:center;
+}
+.previewImage{width:100%;height:100%;object-fit:contain;}
+
+.btnSmall{
+    width:auto;padding:8px 16px;font-size:15px;margin:6px;border-radius:10px;
+}
+</style>
+</head>
+
+<body>
+<header>UESPI CAMPO MAIOR</header>
+
+<!-- CADASTRO -->
+<div class="container" id="cadastroPage">
+<h2>Criar Conta</h2>
+<input type="email" id="emailCadastro" placeholder="email@aluno.uespi.br">
+<input type="password" id="senhaCadastro" placeholder="Crie uma senha">
+<button onclick="cadastrar()">Cadastrar</button>
+<p style="text-align:center;">Já tem conta?
+<span onclick="mostrarLogin()" style="color:#003b80; cursor:pointer; text-decoration:underline;">Conectar-se</span></p>
+</div>
+
+<!-- LOGIN -->
+<div class="container hidden" id="loginPage">
+<h2>Entrar</h2>
+<input type="email" id="emailLogin" placeholder="Email institucional">
+<input type="password" id="senhaLogin" placeholder="Senha">
+<button onclick="login()">Login</button>
+<p style="text-align:center;">
+<span onclick="mostrarCadastro()" style="color:#003b80; cursor:pointer; text-decoration:underline;">Criar conta</span></p>
+</div>
+
+<!-- PAINEL ADM -->
+<div class="container hidden" id="admPanel">
+<h3>Painel Administrativo</h3>
+
+<p id="totalUsuarios"></p>
+<p id="usuariosOnline"></p>
+
+<h4>Adicionar Fórum</h4>
+<select id="admMateriaSelect"></select>
+<input type="text" id="admForumInput" placeholder="Pergunta do Fórum">
+<button onclick="admAdicionarForum()">Adicionar</button>
+
+<h4>Adicionar Quiz</h4>
+<input type="text" id="admQuizPergunta" placeholder="Pergunta">
+<input type="text" id="admQuizOp0" placeholder="Opção A">
+<input type="text" id="admQuizOp1" placeholder="Opção B">
+<input type="text" id="admQuizOp2" placeholder="Opção C">
+<input type="number" id="admQuizCorreta" placeholder="Correta (0-2)">
+<button onclick="admAdicionarQuiz()">Adicionar Quiz</button>
+
+<h4>Adicionar aviso</h4>
+<input type="text" id="admAvisoInput" placeholder="Aviso">
+<button onclick="admAdicionarAviso()">Adicionar Aviso</button>
+
+<h4>Gerenciar Conteúdo</h4>
+<button onclick="abrirConteudoADM()">📋 Fórum / Quiz</button>
+<button onclick="mostrarNotasADM()">📊 Notas</button>
+</div>
+
+<!-- MATÉRIAS -->
+<div class="container hidden" id="materiasPage">
+<h2>Selecione a Matéria</h2>
+<button onclick="abrirMateria('Cartografia')">🗺️ Cartografia</button>
+<button onclick="abrirMateria('Sociologia da Educação')">👥 Sociologia</button>
+<button onclick="abrirMateria('Filosofia da Educação')">🧠 Filosofia</button>
+<button onclick="abrirMateria('Língua Portuguesa')">📚 Português</button>
+<button onclick="abrirMateria('Epistemologia da Geografia')">🌍 Epistemologia</button>
+<button onclick="abrirMateria('Prática Pedagógica I')">🏫 Prática Pedagógica I</button>
+<button style="background:#b30000;" onclick="logout()">Sair</button>
+</div>
+
+<!-- MENU MATÉRIA -->
+<div class="container hidden" id="materiaMenu">
+<button onclick="voltarMaterias()" style="background:#b30000;">← Voltar</button>
+<h2 id="materiaNome"></h2>
+<p id="materiaEmail" style="text-align:center; color:#003b80;"></p>
+
+<button class="btnTelaMateria" onclick="abrirForum()">📢 Fórum</button>
+<button class="btnTelaMateria" onclick="abrirQuiz()">❓ Quiz</button>
+<button class="btnTelaMateria" onclick="abrirAvisos()">📣 Avisos</button>
+<button class="btnTelaMateria" onclick="abrirPerfil()">👤 Perfil</button>
+<button class="btnTelaMateria" onclick="abrirSlides()">🖼️ Slides</button>
+<button class="btnTelaMateria" onclick="abrirSlideCriarZero()">🆕 Criar Slide do Zero</button>
+</div>
+
+<!-- FÓRUM / QUIZ / AVISOS / PERFIL / SLIDES -->
+<div class="container hidden" id="forumPage">
+<button onclick="abrirMateria(materiaAtual)" style="background:#b30000;">← Voltar</button>
+<h2>Fórum — <span id="forumMateriaNome"></span></h2>
+<div id="forumLista"></div>
+</div>
+
+<div class="container hidden" id="quizPage">
+<button onclick="abrirMateria(materiaAtual)" style="background:#b30000;">← Voltar</button>
+<h2>Quiz — <span id="quizMateriaNome"></span></h2>
+<div id="quizLista"></div>
+</div>
+
+<div class="container hidden" id="avisosPage">
+<button onclick="abrirMateria(materiaAtual)" style="background:#b30000;">← Voltar</button>
+<h2>Avisos — <span id="avisosMateriaNome"></span></h2>
+<div id="avisoLista"></div>
+</div>
+
+<div class="container hidden" id="perfilPage">
+<button onclick="abrirMateria(materiaAtual)" style="background:#b30000;">← Voltar</button>
+<h2>Perfil</h2>
+<p>Email: <span id="perfilEmail"></span></p>
+<p>Tipo: <span id="perfilTipo"></span></p>
+<h3>Notas</h3>
+<div id="perfilNotas" style="max-height:300px; overflow-y:auto;"></div>
+</div>
+
+<div class="container hidden" id="slidesMenuPage">
+<button onclick="abrirMateria(materiaAtual)" style="background:#b30000;">← Voltar</button>
+<h2 id="slidesMateriaNome">Slides</h2>
+<button class="btnTelaMateria" onclick="abrirSlidesView()">📽️ Ver Slides</button>
+<button class="btnTelaMateria" onclick="abrirSlideCriarZero()">🆕 Criar Slide do Zero</button>
+</div>
+
+<div class="container hidden" id="slidesViewPage">
+<button onclick="abrirSlides()" style="background:#b30000;">← Voltar</button>
+<h2>Slides</h2>
+<div id="slidesContainer"></div>
+<div style="text-align:center;margin-top:20px;">
+<button class="btnSmall" onclick="slideAnterior()">⟨</button>
+<button class="btnSmall" onclick="slideProximo()">⟩</button>
+</div>
+</div>
+
+<!-- ✅ PARTE 1 TERMINA AQUI -->
+
+<script>
+// ============================================================
+// VARIÁVEIS GERAIS
+// ============================================================
+let usuarios = JSON.parse(localStorage.getItem("usuarios")) || [];
+let dados = JSON.parse(localStorage.getItem("dados") || "{}");
+let respostasAluno = JSON.parse(localStorage.getItem("respostasAluno") || "{}");
+
+const admEmail = "adm@uespi.br";
+const admSenha = "1234";
+
+let usuarioLogado = null;
+let materiaAtual = "";
+let slidesIndex = 0;
+
+let slidesZeroTemp = {
+    titulo:"", texto:"", cor:"#ffffff",
+    imagem:"", alinhamento:"center", tamanho:"contain"
+};
+
+// ============================================================
+// MATÉRIAS
+// ============================================================
+const materias = [
+"Cartografia","Sociologia da Educação","Filosofia da Educação",
+"Língua Portuguesa","Epistemologia da Geografia","Prática Pedagógica I"
+];
+
+materias.forEach(m=>{
+    if(!dados[m]) dados[m]={forum:[],quiz:[],avisos:[],slides:[]};
+});
+localStorage.setItem("dados",JSON.stringify(dados));
+
+// ============================================================
+// NAVEGAÇÃO
+// ============================================================
+function esconderTudo(){
+    document.querySelectorAll(".container").forEach(c=>c.classList.add("hidden"));
+}
+function mostrarCadastro(){ esconderTudo(); document.getElementById("cadastroPage").classList.remove("hidden"); }
+function mostrarLogin(){ esconderTudo(); document.getElementById("loginPage").classList.remove("hidden"); }
+function logout(){ usuarioLogado=null; esconderTudo(); mostrarLogin(); }
+
+function atualizarSelectMaterias(){
+    let sel=document.getElementById("admMateriaSelect");
+    sel.innerHTML="";
+    materias.forEach(m=>{
+        let o=document.createElement("option");
+        o.value=o.textContent=m;
+        sel.appendChild(o);
+    });
+}
+
+function mostrarMaterias(){
+    esconderTudo();
+    document.getElementById("materiasPage").classList.remove("hidden");
+
+    if(usuarioLogado.tipo==="adm"){
+        atualizarSelectMaterias(); // ✅ agora carrega ANTES de abrir
+        document.getElementById("admPanel").classList.remove("hidden");
+        document.getElementById("totalUsuarios").textContent =
+            "Total de usuários cadastrados: "+usuarios.length;
+        document.getElementById("usuariosOnline").textContent = "Usuários online: 1";
+    }
+}
+
+function abrirMateria(m){
+    materiaAtual=m;
+    esconderTudo();
+    document.getElementById("materiaMenu").classList.remove("hidden");
+    document.getElementById("materiaNome").textContent=m;
+    document.getElementById("materiaEmail").textContent=usuarioLogado.email;
+}
+function voltarMaterias(){ mostrarMaterias(); }
+
+// ============================================================
+// CADASTRO / LOGIN
+// ============================================================
+function cadastrar(){
+    let email=document.getElementById("emailCadastro").value.trim();
+    let senha=document.getElementById("senhaCadastro").value.trim();
+
+    if(!email||!senha) return alert("Preencha todos os campos.");
+    if(usuarios.find(u=>u.email===email)) return alert("Já existe uma conta com esse email.");
+
+    usuarios.push({email,senha});
+    localStorage.setItem("usuarios",JSON.stringify(usuarios));
+
+    alert("Cadastro concluído!");
+    mostrarLogin();
+}
+
+function login(){
+    let email=document.getElementById("emailLogin").value.trim();
+    let senha=document.getElementById("senhaLogin").value.trim();
+
+    if(email===admEmail && senha===admSenha){
+        usuarioLogado={email,tipo:"adm"};
+        mostrarMaterias();
+        return;
+    }
+
+    const u=usuarios.find(x=>x.email===email && x.senha===senha);
+    if(!u) return alert("Email ou senha incorretos.");
+
+    usuarioLogado={...u,tipo:"aluno"};
+    mostrarMaterias();
+}
+
+// ============================================================
+// PAINEL ADM — ADICIONAR CONTEÚDO
+// ============================================================
+function admAdicionarForum(){
+    let m=document.getElementById("admMateriaSelect").value;
+    let p=document.getElementById("admForumInput").value.trim();
+
+    if(!p) return alert("Digite a pergunta.");
+
+    dados[m].forum.push({pergunta:p,autor:"ADM",respostas:[]});
+    localStorage.setItem("dados",JSON.stringify(dados));
+    alert("Fórum adicionado!");
+
+    document.getElementById("admForumInput").value="";
+}
+
+function admAdicionarQuiz(){
+    let m=document.getElementById("admMateriaSelect").value;
+    let p=document.getElementById("admQuizPergunta").value.trim();
+
+    let o0=document.getElementById("admQuizOp0").value.trim();
+    let o1=document.getElementById("admQuizOp1").value.trim();
+    let o2=document.getElementById("admQuizOp2").value.trim();
+
+    let c=parseInt(document.getElementById("admQuizCorreta").value);
+
+    if(!p||!o0||!o1||!o2||isNaN(c))
+        return alert("Preencha tudo corretamente.");
+
+    dados[m].quiz.push({pergunta:p,opcoes:[o0,o1,o2],correta:c});
+    localStorage.setItem("dados",JSON.stringify(dados));
+    alert("Quiz adicionado!");
+}
+
+function admAdicionarAviso(){
+    let m=document.getElementById("admMateriaSelect").value;
+    let a=document.getElementById("admAvisoInput").value.trim();
+    if(!a) return alert("Digite o aviso.");
+
+    dados[m].avisos.push(a);
+    localStorage.setItem("dados",JSON.stringify(dados));
+
+    alert("Aviso adicionado!");
+    document.getElementById("admAvisoInput").value="";
+}
+
+// ============================================================
+// FÓRUM
+// ============================================================
+function abrirForum(){
+    esconderTudo();
+    document.getElementById("forumPage").classList.remove("hidden");
+    document.getElementById("forumMateriaNome").textContent=materiaAtual;
+    carregarForum();
+}
+
+function carregarForum(){
+    let lista=document.getElementById("forumLista");
+    lista.innerHTML="";
+
+    dados[materiaAtual].forum.forEach((f,idx)=>{
+        let div=document.createElement("div");
+        div.className="post";
+
+        div.innerHTML=`
+            <b>${f.pergunta}</b>
+            <span style="font-size:12px;color:#555;">(Autor: ${f.autor})</span><br>
+        `;
+
+        if(f.respostas){
+            f.respostas.forEach(r=>{
+                div.innerHTML+=`<div><b>${r.autor}:</b> ${r.texto}</div>`;
+            });
+        }
+
+        // Responder
+        let inp=document.createElement("input");
+        inp.placeholder="Responder...";
+        let btn=document.createElement("button");
+        btn.textContent="Enviar";
+
+        btn.onclick=()=>{
+            if(!inp.value.trim()) return;
+
+            f.respostas.push({autor:usuarioLogado.email,texto:inp.value});
+            localStorage.setItem("dados",JSON.stringify(dados));
+            carregarForum();
+        };
+
+        div.appendChild(inp);
+        div.appendChild(btn);
+
+        // Excluir (ADM)
+        if(usuarioLogado.tipo==="adm"){
+            let del=document.createElement("button");
+            del.className="deleteBtn";
+            del.textContent="Excluir";
+            del.onclick=()=>{
+                if(confirm("Excluir pergunta?")){
+                    dados[materiaAtual].forum.splice(idx,1);
+                    localStorage.setItem("dados",JSON.stringify(dados));
+                    carregarForum();
+                }
+            };
+            div.appendChild(del);
+        }
+
+        lista.appendChild(div);
+    });
+}
+
+// ============================================================
+// QUIZ
+// ============================================================
+let quizIndex=0;
+
+function abrirQuiz(){
+    esconderTudo();
+    document.getElementById("quizPage").classList.remove("hidden");
+    document.getElementById("quizMateriaNome").textContent=materiaAtual;
+    quizIndex=0;
+    carregarQuiz();
+}
+
+function carregarQuiz(){
+    let lista=document.getElementById("quizLista");
+    lista.innerHTML="";
+
+    let perguntas=dados[materiaAtual].quiz;
+
+    if(quizIndex>=perguntas.length){
+        alert("Fim do quiz!");
+        return;
+    }
+
+    let q=perguntas[quizIndex];
+
+    let div=document.createElement("div");
+    div.className="post";
+    div.innerHTML=`<b>${q.pergunta}</b><br>`;
+
+    q.opcoes.forEach((op,i)=>{
+        let b=document.createElement("button");
+        b.textContent=op;
+        b.onclick=()=>{
+            registrarResposta(i===q.correta);
+            quizIndex++;
+            carregarQuiz();
+        };
+        div.appendChild(b);
+    });
+
+    lista.appendChild(div);
+}
+
+function registrarResposta(correta){
+    if(!respostasAluno[usuarioLogado.email])
+        respostasAluno[usuarioLogado.email]={};
+
+    if(!respostasAluno[usuarioLogado.email][materiaAtual])
+        respostasAluno[usuarioLogado.email][materiaAtual]={acertos:0,erros:0};
+
+    if(correta)
+        respostasAluno[usuarioLogado.email][materiaAtual].acertos++;
+    else
+        respostasAluno[usuarioLogado.email][materiaAtual].erros++;
+
+    localStorage.setItem("respostasAluno",JSON.stringify(respostasAluno));
+}
+
+// ============================================================
+// AVISOS
+// ============================================================
+function abrirAvisos(){
+    esconderTudo();
+    document.getElementById("avisosPage").classList.remove("hidden");
+
+    document.getElementById("avisosMateriaNome").textContent=materiaAtual;
+
+    let box=document.getElementById("avisoLista");
+    box.innerHTML="";
+
+    dados[materiaAtual].avisos.forEach((a,idx)=>{
+        let div=document.createElement("div");
+        div.className="post";
+        div.textContent=a;
+
+        // ADM pode excluir aviso
+        if(usuarioLogado.tipo==="adm"){
+            let del=document.createElement("button");
+            del.className="deleteBtn";
+            del.textContent="Excluir";
+
+            del.onclick=()=>{
+                if(confirm("Excluir aviso?")){
+                    dados[materiaAtual].avisos.splice(idx,1);
+                    localStorage.setItem("dados",JSON.stringify(dados));
+                    abrirAvisos();
+                }
+            };
+
+            div.appendChild(del);
+        }
+
+        box.appendChild(div);
+    });
+}
+
+// ============================================================
+// PERFIL
+// ============================================================
+function abrirPerfil(){
+    esconderTudo();
+    document.getElementById("perfilPage").classList.remove("hidden");
+
+    document.getElementById("perfilEmail").textContent=usuarioLogado.email;
+    document.getElementById("perfilTipo").textContent=usuarioLogado.tipo;
+
+    let box=document.getElementById("perfilNotas");
+    box.innerHTML="";
+
+    if(respostasAluno[usuarioLogado.email] &&
+       respostasAluno[usuarioLogado.email][materiaAtual])
+    {
+        let r=respostasAluno[usuarioLogado.email][materiaAtual];
+        box.innerHTML=`Acertos: ${r.acertos}<br>Erros: ${r.erros}`;
+    }
+    else{
+        box.innerHTML="Sem notas.";
+    }
+}
+
+// ============================================================
+// SLIDES
+// ============================================================
+function abrirSlides(){
+    esconderTudo();
+    document.getElementById("slidesMenuPage").classList.remove("hidden");
+    document.getElementById("slidesMateriaNome").textContent=materiaAtual;
+}
+
+function abrirSlidesView(){
+    esconderTudo();
+    document.getElementById("slidesViewPage").classList.remove("hidden");
+    slidesIndex=0;
+    carregarSlides();
+}
+
+function carregarSlides(){
+    let cont=document.getElementById("slidesContainer");
+    cont.innerHTML="";
+
+    let sls=dados[materiaAtual].slides;
+
+    if(sls.length===0){
+        cont.innerHTML="Nenhum slide cadastrado.";
+        return;
+    }
+
+    let s=sls[slidesIndex];
+
+    cont.innerHTML=`
+        <h3>${s.titulo}</h3>
+        <div style="background:${s.cor};padding:10px;margin:10px;border-radius:10px;">
+            ${s.texto}<br>
+            ${s.imagem?`<img src='${s.imagem}' style='width:100%;object-fit:${s.tamanho};'>`:''}
+        </div>
+    `;
+}
+
+function slideAnterior(){
+    if(slidesIndex>0) slidesIndex--;
+    carregarSlides();
+}
+
+function slideProximo(){
+    if(slidesIndex < dados[materiaAtual].slides.length-1)
+        slidesIndex++;
+
+    carregarSlides();
+}
+
+// ============================================================
+// CRIAR SLIDE DO ZERO
+// ============================================================
+function abrirSlideCriarZero(){
+    slidesZeroTemp = {
+        titulo:"",texto:"",cor:"#ffffff",
+        imagem:"",alinhamento:"center",tamanho:"contain"
+    };
+    abrirSlideZeroEtapa1();
+}
+
+function abrirSlideZeroEtapa1(){
+    esconderTudo();
+    document.getElementById("slideZeroEtapa1").classList.remove("hidden");
+    document.getElementById("novoTitulo").value=slidesZeroTemp.titulo;
+}
+
+function abrirSlideZeroEtapa2(){
+    slidesZeroTemp.titulo=document.getElementById("novoTitulo").value.trim();
+    if(!slidesZeroTemp.titulo) return alert("Digite o título.");
+
+    esconderTudo();
+    document.getElementById("slideZeroEtapa2").classList.remove("hidden");
+    document.getElementById("novoTexto").value=slidesZeroTemp.texto;
+}
+
+function abrirSlideZeroEtapa3(){
+    slidesZeroTemp.texto=document.getElementById("novoTexto").value.trim();
+    esconderTudo();
+    document.getElementById("slideZeroEtapa3").classList.remove("hidden");
+    document.getElementById("novaCor").value=slidesZeroTemp.cor;
+}
+
+function abrirSlideZeroEtapa4(){
+    slidesZeroTemp.cor=document.getElementById("novaCor").value;
+    esconderTudo();
+    document.getElementById("slideZeroEtapa4").classList.remove("hidden");
+}
+
+function abrirSlideZeroEtapa5(){
+    const f=document.getElementById("novaImagem").files[0];
+
+    if(f){
+        const reader=new FileReader();
+        reader.onload=e=>{
+            slidesZeroTemp.imagem=e.target.result;
+            abrirSlideZeroEtapa5Continuar();
+        };
+        reader.readAsDataURL(f);
+    } else abrirSlideZeroEtapa5Continuar();
+}
+
+function abrirSlideZeroEtapa5Continuar(){
+    esconderTudo();
+    document.getElementById("slideZeroEtapa5").classList.remove("hidden");
+    document.getElementById("novoAlinhamento").value=slidesZeroTemp.alinhamento;
+}
+
+function abrirSlideZeroEtapa6(){
+    slidesZeroTemp.alinhamento=document.getElementById("novoAlinhamento").value;
+
+    esconderTudo();
+    document.getElementById("slideZeroEtapa6").classList.remove("hidden");
+    document.getElementById("novoTamanho").value=slidesZeroTemp.tamanho;
+}
+
+function abrirSlideZeroEtapa7(){
+    slidesZeroTemp.tamanho=document.getElementById("novoTamanho").value;
+
+    esconderTudo();
+    document.getElementById("slideZeroEtapa7").classList.remove("hidden");
+
+    document.getElementById("previewFrameZero").innerHTML=`
+        <h3>${slidesZeroTemp.titulo}</h3>
+        <div style="background:${slidesZeroTemp.cor};padding:10px;margin:10px;border-radius:10px;">
+            ${slidesZeroTemp.texto}<br>
+            ${slidesZeroTemp.imagem?`<img src='${slidesZeroTemp.imagem}' style='width:100%;object-fit:${slidesZeroTemp.tamanho};'>`:''}
+        </div>
+    `;
+}
+
+function salvarSlideZero(){
+    dados[materiaAtual].slides.push({...slidesZeroTemp});
+    localStorage.setItem("dados",JSON.stringify(dados));
+
+    alert("Slide salvo!");
+    abrirSlides();
+}
+</script>
+
+<!-- TELA CRIAR SLIDE DO ZERO -->
+<div class="container hidden" id="slideZeroEtapa1">
+<button onclick="abrirSlides()" style="background:#b30000;">← Voltar</button>
+<h2>Criar Slide — Etapa 1</h2>
+<input type="text" id="novoTitulo" placeholder="Título do slide">
+<button onclick="abrirSlideZeroEtapa2()">Próximo →</button>
+</div>
+
+<div class="container hidden" id="slideZeroEtapa2">
+<button onclick="abrirSlideZeroEtapa1()" style="background:#b30000;">← Voltar</button>
+<h2>Etapa 2 — Texto</h2>
+<textarea id="novoTexto" placeholder="Digite o texto"></textarea>
+<button onclick="abrirSlideZeroEtapa3()">Próximo →</button>
+</div>
+
+<div class="container hidden" id="slideZeroEtapa3">
+<button onclick="abrirSlideZeroEtapa2()" style="background:#b30000;">← Voltar</button>
+<h2>Etapa 3 — Cor do Fundo</h2>
+<input type="color" id="novaCor">
+<button onclick="abrirSlideZeroEtapa4()">Próximo →</button>
+</div>
+
+<div class="container hidden" id="slideZeroEtapa4">
+<button onclick="abrirSlideZeroEtapa3()" style="background:#b30000;">← Voltar</button>
+<h2>Etapa 4 — Imagem</h2>
+<input type="file" id="novaImagem">
+<button onclick="abrirSlideZeroEtapa5()">Próximo →</button>
+</div>
+
+<div class="container hidden" id="slideZeroEtapa5">
+<button onclick="abrirSlideZeroEtapa4()" style="background:#b30000;">← Voltar</button>
+<h2>Etapa 5 — Alinhamento</h2>
+<select id="novoAlinhamento">
+<option value="center">Centro</option>
+<option value="left">Esquerda</option>
+<option value="right">Direita</option>
+</select>
+<button onclick="abrirSlideZeroEtapa6()">Próximo →</button>
+</div>
+
+<div class="container hidden" id="slideZeroEtapa6">
+<button onclick="abrirSlideZeroEtapa5()" style="background:#b30000;">← Voltar</button>
+<h2>Etapa 6 — Tamanho da Imagem</h2>
+<select id="novoTamanho">
+<option value="contain">Normal</option>
+<option value="cover">Preencher</option>
+<option value="100%">100% largura</option>
+</select>
+<button onclick="abrirSlideZeroEtapa7()">Próximo →</button>
+</div>
+
+<div class="container hidden" id="slideZeroEtapa7">
+<button onclick="abrirSlideZeroEtapa6()" style="background:#b30000;">← Voltar</button>
+<h2>Pré-visualização</h2>
+
+<div class="slidePreviewArea">
+<div class="slidePreviewFrame" id="previewFrameZero"></div>
+</div>
+
+<button onclick="salvarSlideZero()">✅ Salvar Slide</button>
+</div>
+
+</body>
+</html>
